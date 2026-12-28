@@ -1,0 +1,21 @@
+name: Original notebook execution
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y graphviz
+      - run: pip install -r requirements-modern.txt
+      - run: python execute_notebooks.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: notebook-execution-results
+          path: notebook-results.json
